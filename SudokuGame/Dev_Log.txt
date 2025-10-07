@@ -1,6 +1,14 @@
-﻿Ngày 6 thàng 10 năm 2025
+﻿Ngày 6 tháng 10 năm 2025
 Phiên phản 1.0:
 - Ra mắt phiên bản chơi được của trò chơi này.
 - Có 4 độ khó: Dễ, trung bình, khó và cực khó.
 
 =================================/////================================
+Ngày 7 tháng 10 năm 2025
+Phiên bản 1.1:
+- Cải thiện giao diện người dùng.
+- Tối ưu hóa hiệu suất trò chơi.
+- Người chơi có thể ghi điểm mỗi khi nhập đúng số.
+
+==================================/////================================
+

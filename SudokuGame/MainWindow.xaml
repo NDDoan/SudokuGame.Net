@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:fa="http://schemas.fontawesome.io/icons/"
         mc:Ignorable="d"
-        Title="Sudoku" Height="750" Width="800"
+        Title="Sudoku v1.1" Height="750" Width="800"
         WindowStartupLocation="CenterScreen">
 
     <Grid>
@@ -60,33 +60,48 @@
                 <TextBlock x:Name="ScoreTextBlock" Text="0" FontSize="36" FontWeight="ExtraBold"
                            Foreground="Green" Margin="0,0,0,20"/>
 
-                <Button x:Name="NewGameButton" Margin="0,30,0,0" Padding="10"
-                        Click="NewGameButton_Click" Height="40" Background="DarkRed">
+                <Button x:Name="NewGameButton" Margin="0,30,0,0" 
+                        Click="NewGameButton_Click" Background="DarkRed">
                     <StackPanel Orientation="Horizontal">
                         <fa:FontAwesome Icon="Plus" Margin="0,0,5,0" Foreground="White"/>
                         <TextBlock Text="Trò chơi mới" Foreground="White" FontWeight="Bold"/>
                     </StackPanel>
                 </Button>
             </StackPanel>
+
+            <Border x:Name="OverlayBorder" Grid.ColumnSpan="2" Background="#DDFFFFFF" 
+                    Visibility="Collapsed" CornerRadius="10">
+                <TextBlock Text="TRÒ CHƠI ĐANG TẠM DỪNG" FontSize="30" FontWeight="Bold" 
+                           HorizontalAlignment="Center" VerticalAlignment="Center" 
+                           Foreground="Black"/>
+            </Border>
+
         </Grid>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,20">
 
-            <Button x:Name="CheckButton" Click="CheckButton_Click" Margin="5" Padding="10" Background="Green">
+            <Button x:Name="PauseButton" Click="PauseButton_Click" Margin="5" Background="DimGray">
+                <StackPanel Orientation="Horizontal">
+                    <fa:FontAwesome x:Name="PauseIcon" Icon="Pause" Margin="0,0,5,0" Foreground="White"/>
+                    <TextBlock x:Name="PauseText" Text="Tạm dừng" Foreground="White"/>
+                </StackPanel>
+            </Button>
+
+            <Button x:Name="CheckButton" Click="CheckButton_Click" Margin="5" Background="Green">
                 <StackPanel Orientation="Horizontal">
                     <fa:FontAwesome Icon="Check" Margin="0,0,5,0" Foreground="White"/>
                     <TextBlock Text="Kiểm tra" Foreground="White"/>
                 </StackPanel>
             </Button>
 
-            <Button x:Name="HintButton" Click="HintButton_Click" Margin="5" Padding="10" Background="Orange">
+            <Button x:Name="HintButton" Click="HintButton_Click" Margin="5" Background="Orange">
                 <StackPanel Orientation="Horizontal">
                     <fa:FontAwesome Icon="LightbulbOutline" Margin="0,0,5,0" Foreground="White"/>
                     <TextBlock Text="Gợi ý" Foreground="White"/>
                 </StackPanel>
             </Button>
 
-            <Button x:Name="SolveButton" Click="SolveButton_Click" Margin="5" Padding="10" Background="Purple">
+            <Button x:Name="SolveButton" Click="SolveButton_Click" Margin="5" Background="Purple">
                 <StackPanel Orientation="Horizontal">
                     <fa:FontAwesome Icon="Magic" Margin="0,0,5,0" Foreground="White"/>
                     <TextBlock Text="Giải" Foreground="White"/>

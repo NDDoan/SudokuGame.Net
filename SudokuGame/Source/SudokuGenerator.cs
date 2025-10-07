@@ -10,6 +10,7 @@ namespace SudokuGame.Source
     {
         private int[,] board;
         private Random random = new Random();
+        private int solutionCount = 0;
 
         public SudokuGenerator()
         {
@@ -117,7 +118,6 @@ namespace SudokuGame.Source
         private void RemoveNumbers(int count)
         {
             int cellsRemoved = 0;
-            // Dùng danh sách các cặp tọa độ để xóa ngẫu nhiên
             var cells = Enumerable.Range(0, 81).OrderBy(x => random.Next()).ToList();
             int cellIndex = 0;
 
@@ -130,26 +130,23 @@ namespace SudokuGame.Source
                 if (board[r, c] != 0)
                 {
                     int temp = board[r, c];
-                    board[r, c] = 0;
+                    board[r, c] = 0; // Thử xóa
 
-                    // Kiểm tra tính khả giải (đơn giản, không kiểm tra tính duy nhất)
-                    if (IsSolvable())
+                    // Kiểm tra tính duy nhất
+                    solutionCount = 0;
+                    int[,] tempBoard = (int[,])board.Clone();
+                    CountSolutions(tempBoard, 0, 0);
+
+                    if (solutionCount == 1) // CHỈ cho phép xóa nếu lời giải là DUY NHẤT
                     {
                         cellsRemoved++;
                     }
                     else
                     {
-                        board[r, c] = temp; // Khôi phục lại nếu không có lời giải
+                        board[r, c] = temp; // Khôi phục lại nếu có 0 hoặc >1 lời giải
                     }
                 }
             }
-        }
-
-        private bool IsSolvable()
-        {
-            int[,] tempBoard = (int[,])board.Clone();
-            // Hàm giải riêng để kiểm tra. Lưu ý: Sử dụng IsSafe tĩnh để tránh tham chiếu đến this.board
-            return SolveBoardCheck(tempBoard, 0, 0);
         }
 
         // Hàm giải chỉ để kiểm tra khả giải (chạy trên tempBoard)
@@ -173,5 +170,34 @@ namespace SudokuGame.Source
             }
             return false;
         }
+
+        private void CountSolutions(int[,] boardToCheck, int row, int col)
+        {
+            if (row == 9)
+            {
+                solutionCount++;
+                return;
+            }
+
+            int nextRow = col == 8 ? row + 1 : row;
+            int nextCol = col == 8 ? 0 : col + 1;
+
+            if (boardToCheck[row, col] != 0)
+            {
+                CountSolutions(boardToCheck, nextRow, nextCol);
+                return;
+            }
+
+            for (int number = 1; number <= 9 && solutionCount < 2; number++) // Dừng khi count >= 2
+            {
+                if (IsSafe(boardToCheck, row, col, number))
+                {
+                    boardToCheck[row, col] = number;
+                    CountSolutions(boardToCheck, nextRow, nextCol);
+                    boardToCheck[row, col] = 0; // Backtrack
+                }
+            }
+        }
+
     }
 }
