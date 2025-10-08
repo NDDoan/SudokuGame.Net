@@ -17,6 +17,12 @@ namespace SudokuGame.Source
         private SudokuGenerator generator;
         private Stopwatch stopwatch;
 
+        // MẢNG MỚI: Theo dõi trạng thái của mỗi ô để chống farm điểm
+        private CellStatus[,] cellState = new CellStatus[9, 9];
+        private bool[] rowCompleted = new bool[9];
+        private bool[] colCompleted = new bool[9];
+        private bool[] blockCompleted = new bool[9];
+
         public int Score { get; private set; } // Chỉ cho phép set bên trong class
         public int TotalSeconds { get; set; }  // Dùng để đồng bộ với DispatcherTimer
 
@@ -43,6 +49,18 @@ namespace SudokuGame.Source
             // KHỞI TẠO ĐIỂM SỐ VÀ THỜI GIAN
             Score = 0;
             TotalSeconds = 0;
+
+            // Khởi tạo trạng thái ô
+            for (int i = 0; i < 9; i++)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    cellState[i, j] = initialPuzzleBoard[i, j] != 0 ? CellStatus.Original : CellStatus.Empty;
+                    rowCompleted[i] = false;
+                    colCompleted[i] = false;
+                    blockCompleted[i] = false;
+                }
+            }
 
             stopwatch.Restart();
         }
@@ -76,7 +94,7 @@ namespace SudokuGame.Source
                 for (int col = 0; col < 9; col++)
                 {
                     // Kiểm tra cả ô trống VÀ giá trị sai
-                    if (currentBoard[row, col] == 0 || currentBoard[row, col] != solutionBoard[row, col])
+                    if (currentBoard[row, col] != solutionBoard[row, col])
                     {
                         return false;
                     }
@@ -94,6 +112,135 @@ namespace SudokuGame.Source
         public int GetHint(int row, int col)
         {
             return solutionBoard[row, col];
+        }
+
+        // PHƯƠNG THỨC: Cập nhật trạng thái ô
+        public CellStatus GetCellStatus(int row, int col) => cellState[row, col];
+        public void SetCellStatus(int row, int col, CellStatus status) => cellState[row, col] = status;
+
+        // Kiểm tra và tính điểm (Chống farm)
+        public int CheckAndScoreMove(int row, int col, int value)
+        {
+            if (IsOriginalCell(row, col)) return 0;
+
+            currentBoard[row, col] = value;
+            CellStatus oldStatus = cellState[row, col];
+            int scoreChange = 0;
+
+            if (value == 0) // Xóa ô (Empty)
+            {
+                // Quan trọng: Giữ nguyên trạng thái Correct (đã được tính điểm)
+                // Nếu trước đó ô là Correct, giữ Correct (Điểm đã vĩnh viễn)
+                // Nếu trước đó ô là Incorrect/Empty, chuyển về Empty.
+                if (oldStatus != CellStatus.Correct)
+                {
+                    cellState[row, col] = CellStatus.Empty;
+                }
+            }
+            else if (value == solutionBoard[row, col]) // Nhập ĐÚNG
+            {
+                // CHỈ CỘNG ĐIỂM KHI CHUYỂN TỪ (Empty/Incorrect) SANG Correct
+                if (oldStatus != CellStatus.Correct)
+                {
+                    scoreChange = 500;
+                    AddScore(scoreChange);
+                }
+                cellState[row, col] = CellStatus.Correct;
+            }
+            else // Nhập SAI
+            {
+                // Nếu trước đó đã đúng (Correct), không trừ điểm 500 đã nhận, nhưng mất 100 điểm phạt
+                if (oldStatus != CellStatus.Incorrect)
+                {
+                    scoreChange = -100;
+                    AddScore(scoreChange);
+                }
+                // Nếu nhập sai, ô luôn ở trạng thái Incorrect (trừ khi nó đã là Correct)
+                // Lưu ý: Nếu nó đã Correct, ta vẫn để là Correct vì điểm đã cộng là vĩnh viễn.
+                // Tuy nhiên, để hiển thị màu đỏ (nhập sai) ta cần tạm thời đánh dấu nó là sai. 
+                // Logic tối ưu nhất: Chỉ update trạng thái nếu nó chưa Correct.
+                if (oldStatus != CellStatus.Correct)
+                {
+                    cellState[row, col] = CellStatus.Incorrect;
+                }
+            }
+            // TRẢ VỀ ĐIỂM THAY ĐỔI
+            return scoreChange;
+        }
+
+        // PHƯƠNG THỨC MỚI: Kiểm tra hoàn thành Hàng/Cột/Khối (Tính điểm thưởng)
+        public int CheckAndScoreRegions(int row, int col)
+        {
+            int totalBonus = 0;
+            const int RegionBonus = 2000; // Thưởng 2000 điểm cho mỗi khu vực
+
+            // 1. Kiểm tra HÀNG
+            if (!rowCompleted[row] && IsRegionComplete(row, -1))
+            {
+                rowCompleted[row] = true;
+                totalBonus += RegionBonus;
+            }
+
+            // 2. Kiểm tra CỘT
+            if (!colCompleted[col] && IsRegionComplete(-1, col))
+            {
+                colCompleted[col] = true;
+                totalBonus += RegionBonus;
+            }
+
+            // 3. Kiểm tra KHỐI (Block)
+            int blockIndex = (row / 3) * 3 + (col / 3);
+            if (!blockCompleted[blockIndex] && IsRegionComplete(row / 3 * 3, col / 3 * 3, true))
+            {
+                blockCompleted[blockIndex] = true;
+                totalBonus += RegionBonus;
+            }
+
+            if (totalBonus > 0)
+            {
+                AddScore(totalBonus);
+            }
+            return totalBonus;
+        }
+
+        // Hàm hỗ trợ: Kiểm tra xem một khu vực đã hoàn thành chưa
+        private bool IsRegionComplete(int row, int col, bool isBlock = false)
+        {
+            if (row != -1 && col == -1) // Kiểm tra Hàng (row)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    if (currentBoard[row, j] == 0 || currentBoard[row, j] != solutionBoard[row, j])
+                        return false;
+                }
+                return true;
+            }
+            else if (row == -1 && col != -1) // Kiểm tra Cột (col)
+            {
+                for (int i = 0; i < 9; i++)
+                {
+                    if (currentBoard[i, col] == 0 || currentBoard[i, col] != solutionBoard[i, col])
+                        return false;
+                }
+                return true;
+            }
+            else if (isBlock) // Kiểm tra Khối (Block)
+            {
+                int startRow = row;
+                int startCol = col;
+                for (int i = 0; i < 3; i++)
+                {
+                    for (int j = 0; j < 3; j++)
+                    {
+                        int r = startRow + i;
+                        int c = startCol + j;
+                        if (currentBoard[r, c] == 0 || currentBoard[r, c] != solutionBoard[r, c])
+                            return false;
+                    }
+                }
+                return true;
+            }
+            return false;
         }
     }
 }

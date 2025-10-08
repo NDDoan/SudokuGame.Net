@@ -69,11 +69,12 @@
                 </Button>
             </StackPanel>
 
-            <Border x:Name="OverlayBorder" Grid.ColumnSpan="2" Background="#DDFFFFFF" 
-                    Visibility="Collapsed" CornerRadius="10">
+            <Border x:Name="OverlayBorder" Grid.ColumnSpan="2" 
+                Background="#DDFFFFFF" 
+                Visibility="Collapsed" CornerRadius="10">
                 <TextBlock Text="TRÒ CHƠI ĐANG TẠM DỪNG" FontSize="30" FontWeight="Bold" 
-                           HorizontalAlignment="Center" VerticalAlignment="Center" 
-                           Foreground="Black"/>
+                       HorizontalAlignment="Center" VerticalAlignment="Center" 
+                       Foreground="Black"/>
             </Border>
 
         </Grid>

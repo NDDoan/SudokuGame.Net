@@ -11,4 +11,7 @@ Phiên bản 1.1:
 - Người chơi có thể ghi điểm mỗi khi nhập đúng số.
 
 ==================================/////================================
-
+Ngày 8 tháng 10 năm 2025
+Phiên bản 1.1.5:
+- Giờ đây bạn không thể soi trộm màn hình khi tạm dừng trò chơi.
+- Cách tính điểm thay đổi để thành tích của người chơi minh bạch hơn.

@@ -208,37 +208,30 @@ namespace SudokuGame
             var row = Grid.GetRow(cell);
             var col = Grid.GetColumn(cell);
 
-            // Lấy giá trị HIỆN TẠI trên bảng để kiểm tra
-            int currentValueOnBoard = game.CurrentBoard[row, col];
-
-            if (int.TryParse(cell.Text, out int value) && value >= 1 && value <= 9)
+            int value = 0;
+            if (int.TryParse(cell.Text, out int tempValue) && tempValue >= 1 && tempValue <= 9)
             {
-                game.MakeMove(row, col, value);
-
-                bool isCorrect = game.GetHint(row, col) == value;
-
-                if (isCorrect)
-                {
-                    cell.Foreground = Brushes.Blue;
-                    // Cộng điểm nếu giá trị CŨ trên bảng là 0 (chưa nhập) HOẶC giá trị CŨ SAI (sửa lỗi)
-                    // Ta chỉ đơn giản là cộng 500 điểm khi nhập ĐÚNG, vì logic phức tạp hơn đòi hỏi state management sâu hơn
-                    if (currentValueOnBoard == 0 || game.GetHint(row, col) != currentValueOnBoard)
-                    {
-                        game.AddScore(500);
-                    }
-                }
-                else
-                {
-                    cell.Foreground = Brushes.Red;
-                    // Trừ 100 điểm khi nhập SAI
-                    game.AddScore(-100);
-                }
+                value = tempValue;
             }
-            else
+
+            // 1. Gọi hàm logic và tính điểm ô (500 điểm)
+            game.CheckAndScoreMove(row, col, value);
+
+            // 2. GỌI HÀM KIỂM TRA VÀ TÍNH ĐIỂM THƯỞNG KHU VỰC (2000 điểm)
+            game.CheckAndScoreRegions(row, col); // Đã kích hoạt!
+
+            // Cập nhật màu sắc dựa trên giá trị (KHÔNG DỰA VÀO cellState NỮA)
+            if (value == 0) // Xóa ô
             {
-                // Nếu xóa ô (cell.Text rỗng)
-                game.MakeMove(row, col, 0);
                 cell.Foreground = Brushes.Gray;
+            }
+            else if (value == game.GetHint(row, col)) // ĐÚNG
+            {
+                cell.Foreground = Brushes.Blue;
+            }
+            else // SAI
+            {
+                cell.Foreground = Brushes.Red;
             }
 
             ScoreTextBlock.Text = game.Score.ToString();
@@ -286,7 +279,12 @@ namespace SudokuGame
             if (isPaused)
             {
                 timer.Stop();
+
+                // SỬA: Chỉ cần thay đổi Visibility. XAML lo việc che phủ
+                OverlayBorder.Background = Brushes.White;
+                OverlayBorder.Opacity = 1.0;
                 OverlayBorder.Visibility = Visibility.Visible;
+
                 PauseIcon.Icon = FontAwesomeIcon.Play;
                 PauseText.Text = "Tiếp tục";
                 ClearHighlights();
@@ -294,7 +292,12 @@ namespace SudokuGame
             else
             {
                 timer.Start();
+
+                // SỬA: Reset về trạng thái mặc định của XAML
+                OverlayBorder.Background = new SolidColorBrush(Color.FromArgb(0xDD, 0xFF, 0xFF, 0xFF));
+                OverlayBorder.Opacity = 1.0;
                 OverlayBorder.Visibility = Visibility.Collapsed;
+
                 PauseIcon.Icon = FontAwesomeIcon.Pause;
                 PauseText.Text = "Tạm dừng";
             }
