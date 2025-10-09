@@ -1,16 +1,7 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\LENOVO\\source\\repos\\SudokuGame\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{0EBE881A-F809-4CE8-93B3-467F528B4F21}|SudokuGame\\SudokuGame.csproj|c:\\users\\lenovo\\source\\repos\\sudokugame\\sudokugame\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{0EBE881A-F809-4CE8-93B3-467F528B4F21}|SudokuGame\\SudokuGame.csproj|solutionrelative:sudokugame\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{0EBE881A-F809-4CE8-93B3-467F528B4F21}|SudokuGame\\SudokuGame.csproj|c:\\users\\lenovo\\source\\repos\\sudokugame\\sudokugame\\source\\sudokugameplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{0EBE881A-F809-4CE8-93B3-467F528B4F21}|SudokuGame\\SudokuGame.csproj|solutionrelative:sudokugame\\source\\sudokugameplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    }
-  ],
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -18,7 +9,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": -1,
           "Children": [
             {
               "$type": "Bookmark",
@@ -31,32 +22,6 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "MainWindow.xaml.cs",
-              "DocumentMoniker": "C:\\Users\\LENOVO\\source\\repos\\SudokuGame\\SudokuGame\\MainWindow.xaml.cs",
-              "RelativeDocumentMoniker": "SudokuGame\\MainWindow.xaml.cs",
-              "ToolTip": "C:\\Users\\LENOVO\\source\\repos\\SudokuGame\\SudokuGame\\MainWindow.xaml.cs",
-              "RelativeToolTip": "SudokuGame\\MainWindow.xaml.cs",
-              "ViewState": "AgIAANQAAAAAAAAAAAAAwPEAAAANAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-08T06:59:10.09Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "SudokuGamePlay.cs",
-              "DocumentMoniker": "C:\\Users\\LENOVO\\source\\repos\\SudokuGame\\SudokuGame\\Source\\SudokuGamePlay.cs",
-              "RelativeDocumentMoniker": "SudokuGame\\Source\\SudokuGamePlay.cs",
-              "ToolTip": "C:\\Users\\LENOVO\\source\\repos\\SudokuGame\\SudokuGame\\Source\\SudokuGamePlay.cs",
-              "RelativeToolTip": "SudokuGame\\Source\\SudokuGamePlay.cs",
-              "ViewState": "AgIAAOMAAAAAAAAAAAAAwPMAAAAJAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-10-08T06:47:43.29Z",
-              "EditorCaption": ""
             }
           ]
         }

@@ -17,14 +17,19 @@ namespace SudokuGame.Source
         private SudokuGenerator generator;
         private Stopwatch stopwatch;
 
-        // MẢNG MỚI: Theo dõi trạng thái của mỗi ô để chống farm điểm
+        // Theo dõi trạng thái của mỗi ô để chống farm điểm
         private CellStatus[,] cellState = new CellStatus[9, 9];
+
+        // Theo dõi trạng thái hoàn thành và tính điểm thưởng (CHỐNG TÁI CỘNG ĐIỂM)
         private bool[] rowCompleted = new bool[9];
         private bool[] colCompleted = new bool[9];
         private bool[] blockCompleted = new bool[9];
 
-        public int Score { get; private set; } // Chỉ cho phép set bên trong class
-        public int TotalSeconds { get; set; }  // Dùng để đồng bộ với DispatcherTimer
+        // Theo dõi số lần xuất hiện của các số (1-9)
+        private int[] numberCounts = new int[10]; // Dùng index 1-9
+
+        public int Score { get; private set; }
+        public int TotalSeconds { get; set; }
 
         public int[,] CurrentBoard => currentBoard;
         public int[,] InitialPuzzleBoard => initialPuzzleBoard;
@@ -50,26 +55,31 @@ namespace SudokuGame.Source
             Score = 0;
             TotalSeconds = 0;
 
-            // Khởi tạo trạng thái ô
+            // Khởi tạo trạng thái ô và trạng thái thưởng khu vực
             for (int i = 0; i < 9; i++)
             {
+                // Tối ưu hóa: Chỉ cần khởi tạo mảng 9 phần tử một lần
+                rowCompleted[i] = false;
+                colCompleted[i] = false;
+                blockCompleted[i] = false;
+
                 for (int j = 0; j < 9; j++)
                 {
                     cellState[i, j] = initialPuzzleBoard[i, j] != 0 ? CellStatus.Original : CellStatus.Empty;
-                    rowCompleted[i] = false;
-                    colCompleted[i] = false;
-                    blockCompleted[i] = false;
                 }
             }
+
+            // Khởi tạo và đếm số lượng ban đầu
+            UpdateNumberCounts();
 
             stopwatch.Restart();
         }
 
-        // PHƯƠNG THỨC CỘNG/TRỪ ĐIỂM CÔNG KHAI (KHẮC PHỤC LỖI CS0272)
+        // PHƯƠNG THỨC CỘNG/TRỪ ĐIỂM CÔNG KHAI
         public void AddScore(int amount)
         {
             Score += amount;
-            if (Score < 0) Score = 0; // Đảm bảo điểm không âm
+            if (Score < 0) Score = 0;
         }
 
         public bool IsOriginalCell(int row, int col)
@@ -93,7 +103,6 @@ namespace SudokuGame.Source
             {
                 for (int col = 0; col < 9; col++)
                 {
-                    // Kiểm tra cả ô trống VÀ giá trị sai
                     if (currentBoard[row, col] != solutionBoard[row, col])
                     {
                         return false;
@@ -102,6 +111,20 @@ namespace SudokuGame.Source
             }
             stopwatch.Stop();
             return true;
+        }
+
+        // PHƯƠNG THỨC HỖ TRỢ GIẢI (SOLVE)
+        public void Solve()
+        {
+            currentBoard = (int[,])solutionBoard.Clone();
+
+            // Đảm bảo trạng thái thưởng được reset khi giải
+            for (int i = 0; i < 9; i++)
+            {
+                rowCompleted[i] = true; // Giải xong thì tất cả đều True
+                colCompleted[i] = true;
+                blockCompleted[i] = true;
+            }
         }
 
         public void ResetBoard()
@@ -114,11 +137,11 @@ namespace SudokuGame.Source
             return solutionBoard[row, col];
         }
 
-        // PHƯƠNG THỨC: Cập nhật trạng thái ô
+        // Cập nhật trạng thái ô
         public CellStatus GetCellStatus(int row, int col) => cellState[row, col];
         public void SetCellStatus(int row, int col, CellStatus status) => cellState[row, col] = status;
 
-        // Kiểm tra và tính điểm (Chống farm)
+        // --- LOGIC TÍNH ĐIỂM VÀ CHỐNG FARM ĐIỂM Ô ---
         public int CheckAndScoreMove(int row, int col, int value)
         {
             if (IsOriginalCell(row, col)) return 0;
@@ -129,9 +152,7 @@ namespace SudokuGame.Source
 
             if (value == 0) // Xóa ô (Empty)
             {
-                // Quan trọng: Giữ nguyên trạng thái Correct (đã được tính điểm)
-                // Nếu trước đó ô là Correct, giữ Correct (Điểm đã vĩnh viễn)
-                // Nếu trước đó ô là Incorrect/Empty, chuyển về Empty.
+                // Chỉ reset trạng thái nếu nó chưa phải là Correct (điểm đã cộng)
                 if (oldStatus != CellStatus.Correct)
                 {
                     cellState[row, col] = CellStatus.Empty;
@@ -149,16 +170,13 @@ namespace SudokuGame.Source
             }
             else // Nhập SAI
             {
-                // Nếu trước đó đã đúng (Correct), không trừ điểm 500 đã nhận, nhưng mất 100 điểm phạt
+                // Nếu chưa ở trạng thái sai (Incorrect), trừ 100 điểm phạt
                 if (oldStatus != CellStatus.Incorrect)
                 {
                     scoreChange = -100;
                     AddScore(scoreChange);
                 }
-                // Nếu nhập sai, ô luôn ở trạng thái Incorrect (trừ khi nó đã là Correct)
-                // Lưu ý: Nếu nó đã Correct, ta vẫn để là Correct vì điểm đã cộng là vĩnh viễn.
-                // Tuy nhiên, để hiển thị màu đỏ (nhập sai) ta cần tạm thời đánh dấu nó là sai. 
-                // Logic tối ưu nhất: Chỉ update trạng thái nếu nó chưa Correct.
+                // Chuyển về trạng thái Incorrect (trừ khi nó đã là Correct vĩnh viễn)
                 if (oldStatus != CellStatus.Correct)
                 {
                     cellState[row, col] = CellStatus.Incorrect;
@@ -168,11 +186,11 @@ namespace SudokuGame.Source
             return scoreChange;
         }
 
-        // PHƯƠNG THỨC MỚI: Kiểm tra hoàn thành Hàng/Cột/Khối (Tính điểm thưởng)
+        // --- LOGIC TÍNH ĐIỂM THƯỞNG KHU VỰC (ROW/COL/BLOCK) ---
         public int CheckAndScoreRegions(int row, int col)
         {
             int totalBonus = 0;
-            const int RegionBonus = 2000; // Thưởng 2000 điểm cho mỗi khu vực
+            const int RegionBonus = 2000;
 
             // 1. Kiểm tra HÀNG
             if (!rowCompleted[row] && IsRegionComplete(row, -1))
@@ -241,6 +259,33 @@ namespace SudokuGame.Source
                 return true;
             }
             return false;
+        }
+
+        // --- LOGIC THEO DÕI SỐ CÒN THIẾU ---
+
+        public void UpdateNumberCounts()
+        {
+            // Reset số đếm
+            Array.Clear(numberCounts, 0, numberCounts.Length);
+
+            for (int i = 0; i < 9; i++)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    int value = currentBoard[i, j];
+                    if (value >= 1 && value <= 9)
+                    {
+                        numberCounts[value]++;
+                    }
+                }
+            }
+        }
+
+        public int GetMissingCount(int number)
+        {
+            if (number < 1 || number > 9) return 0;
+            // Số còn thiếu = Tổng số cần có (9) - Số đã nhập (numberCounts)
+            return 9 - numberCounts[number];
         }
     }
 }

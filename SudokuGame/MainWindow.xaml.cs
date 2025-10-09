@@ -27,12 +27,15 @@ namespace SudokuGame
         private TextBox[,] sudokuCells = new TextBox[9, 9];
         private DispatcherTimer timer;
         private bool isPaused = false;
+        private TextBlock[,] missingNumberBlocks = new TextBlock[3, 3];
 
         public MainWindow()
         {
             InitializeComponent();
             game = new SudokuGamePlay();
             InitializeGrid();
+            InitializeMissingNumbersGrid();
+
             timer = new DispatcherTimer();
             timer.Interval = TimeSpan.FromSeconds(1);
             timer.Tick += Timer_Tick;
@@ -40,11 +43,10 @@ namespace SudokuGame
             PromptDifficulty();
         }
 
-        // --- Các hàm InitializeGrid, HighlightCells, ClearHighlights (Giữ nguyên) ---
+        // --- KHỞI TẠO VÀ LÀM SẠCH GIAO DIỆN ---
         private void InitializeGrid()
         {
             if (SudokuMainGrid == null) return;
-
             SudokuMainGrid.Children.Clear();
 
             for (int i = 0; i < 9; i++)
@@ -68,7 +70,6 @@ namespace SudokuGame
 
                     cell.PreviewTextInput += Cell_PreviewTextInput;
                     cell.TextChanged += Cell_TextChanged;
-
                     cell.GotFocus += Cell_GotFocus;
                     cell.LostFocus += Cell_LostFocus;
 
@@ -77,6 +78,294 @@ namespace SudokuGame
                 }
             }
         }
+
+        private void InitializeMissingNumbersGrid()
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                int row = i / 3;
+                int col = i % 3;
+                int number = i + 1;
+
+                var block = new TextBlock
+                {
+                    Text = $"{number}: 9",
+                    FontSize = 18,
+                    FontWeight = FontWeights.Bold,
+                    Margin = new Thickness(5),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+
+                Grid.SetRow(block, row);
+                Grid.SetColumn(block, col);
+                MissingNumbersGrid.Children.Add(block);
+                missingNumberBlocks[row, col] = block;
+            }
+        }
+
+        private void UpdateUI()
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    var cell = sudokuCells[i, j];
+                    int value = game.CurrentBoard[i, j];
+
+                    if (game.IsOriginalCell(i, j))
+                    {
+                        cell.Text = game.InitialPuzzleBoard[i, j].ToString();
+                        cell.IsReadOnly = true;
+                        cell.FontWeight = FontWeights.Bold;
+                        cell.Foreground = Brushes.Black;
+                        cell.Background = Brushes.LightGray;
+                    }
+                    else
+                    {
+                        cell.Text = (value != 0) ? value.ToString() : string.Empty;
+                        cell.IsReadOnly = false;
+                        cell.FontWeight = FontWeights.Normal;
+                        // Màu mặc định khi ô trống
+                        cell.Foreground = Brushes.Gray;
+                        cell.Background = Brushes.White;
+
+                        // Nếu đã có giá trị, đặt màu dựa trên tính đúng/sai
+                        if (value != 0)
+                        {
+                            if (value == game.GetHint(i, j))
+                            {
+                                cell.Foreground = Brushes.Blue;
+                            }
+                            else
+                            {
+                                cell.Foreground = Brushes.Red;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- LOGIC CHƠI GAME VÀ TÍNH ĐIỂM ---
+        private void PromptDifficulty()
+        {
+            string input = Interaction.InputBox(
+                "Chọn độ khó (1: Dễ, 2: Thường, 3: Khó, 4: Cực khó):",
+                "Bắt đầu trò chơi mới",
+                "2"
+            );
+
+            if (int.TryParse(input, out int difficulty) && difficulty >= 1 && difficulty <= 4)
+            {
+                NewGame(difficulty);
+            }
+            else if (!string.IsNullOrEmpty(input))
+            {
+                MessageBox.Show("Độ khó không hợp lệ. Mặc định là Thường (2).");
+                NewGame(2);
+            }
+            else
+            {
+                // Xử lý khi người dùng nhấn Cancel hoặc đóng hộp thoại
+                if (game.CurrentBoard.Cast<int>().All(v => v == 0))
+                {
+                    // Nếu chưa có game nào được khởi tạo (lần đầu mở app và Cancel)
+                    NewGame(2);
+                }
+            }
+        }
+
+        private void NewGame(int difficulty)
+        {
+            game.NewGame(difficulty);
+            UpdateUI();
+            UpdateMissingNumbersUI();
+            timer.Start();
+            ScoreTextBlock.Text = "0";
+            TimeTextBlock.Text = "00:00";
+            isPaused = false;
+            OverlayBorder.Visibility = Visibility.Collapsed;
+        }
+
+        private void Cell_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            var cell = (TextBox)sender;
+            if (!cell.IsFocused || cell.IsReadOnly || isPaused) return;
+
+            var row = Grid.GetRow(cell);
+            var col = Grid.GetColumn(cell);
+
+            int value = 0;
+            if (int.TryParse(cell.Text, out int tempValue) && tempValue >= 1 && tempValue <= 9)
+            {
+                value = tempValue;
+            }
+
+            // 1. Gọi hàm logic và tính điểm ô (500 điểm)
+            game.CheckAndScoreMove(row, col, value);
+
+            // 2. GỌI HÀM KIỂM TRA VÀ TÍNH ĐIỂM THƯỞNG KHU VỰC (2000 điểm)
+            int regionBonus = game.CheckAndScoreRegions(row, col);
+
+            // LOGIC ÂM THANH
+            if (value != 0)
+            {
+                if (value == game.GetHint(row, col))
+                {
+                    PlaySound("villager-trade.mp3"); // Nhập đúng
+                }
+                else
+                {
+                    PlaySound("villager-say.mp3"); // Nhập sai
+                }
+            }
+
+            if (regionBonus > 0)
+            {
+                PlaySound("levelup.mp3"); // Hoàn thành khu vực
+            }
+
+            // Cập nhật giao diện số còn thiếu
+            UpdateMissingNumbersUI();
+
+            // Cập nhật màu sắc ô
+            if (value == 0) // Xóa ô
+            {
+                cell.Foreground = Brushes.Gray;
+            }
+            else if (value == game.GetHint(row, col)) // ĐÚNG
+            {
+                cell.Foreground = Brushes.Blue;
+            }
+            else // SAI
+            {
+                cell.Foreground = Brushes.Red;
+            }
+
+            ScoreTextBlock.Text = game.Score.ToString();
+
+            if (game.IsSolved())
+            {
+                ShowWinMessage();
+            }
+        }
+
+        // --- CÁC HÀM XỬ LÝ SỰ KIỆN GIAO DIỆN KHÁC ---
+
+        private void Cell_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            if (isPaused)
+            {
+                e.Handled = true;
+                return;
+            }
+            if (!char.IsDigit(e.Text, 0) || e.Text == "0" || (sender as TextBox).Text.Length > 0)
+            {
+                e.Handled = true;
+            }
+        }
+
+        private void Timer_Tick(object sender, EventArgs e)
+        {
+            game.TotalSeconds++;
+            TimeTextBlock.Text = TimeSpan.FromSeconds(game.TotalSeconds).ToString(@"mm\:ss");
+        }
+
+        private void PauseButton_Click(object sender, RoutedEventArgs e)
+        {
+            isPaused = !isPaused;
+
+            if (isPaused)
+            {
+                timer.Stop();
+                OverlayBorder.Visibility = Visibility.Visible;
+
+                PauseIcon.Icon = FontAwesomeIcon.Play;
+                PauseText.Text = "Tiếp tục";
+                ClearHighlights();
+            }
+            else
+            {
+                timer.Start();
+                OverlayBorder.Visibility = Visibility.Collapsed;
+
+                PauseIcon.Icon = FontAwesomeIcon.Pause;
+                PauseText.Text = "Tạm dừng";
+            }
+        }
+
+        // PHƯƠNG THỨC BỊ THIẾU ĐÃ ĐƯỢC THÊM LẠI
+        private void CheckButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (isPaused) return;
+            if (game.IsSolved())
+            {
+                ShowWinMessage();
+            }
+            else
+            {
+                MessageBox.Show("Chưa giải được! Vui lòng kiểm tra lại các ô bị đánh dấu đỏ hoặc còn trống.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void HintButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (isPaused) return;
+
+            for (int i = 0; i < 9; i++)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    if (!game.IsOriginalCell(i, j) && game.CurrentBoard[i, j] == 0)
+                    {
+                        int hintValue = game.GetHint(i, j);
+                        if (hintValue != 0)
+                        {
+                            // Thực hiện động tác, tính điểm và trừ phạt
+                            game.CheckAndScoreMove(i, j, hintValue);
+                            sudokuCells[i, j].Text = hintValue.ToString();
+                            sudokuCells[i, j].Foreground = Brushes.Green; // Gợi ý màu xanh lá
+                            game.AddScore(-500); // Trừ 500 điểm phạt khi dùng gợi ý
+                            ScoreTextBlock.Text = game.Score.ToString();
+
+                            // Phát âm thanh gợi ý và cập nhật UI
+                            PlaySound("villager-trade.mp3");
+                            UpdateMissingNumbersUI();
+
+                            // Đồng thời kiểm tra thưởng khu vực
+                            game.CheckAndScoreRegions(i, j);
+                            return;
+                        }
+                    }
+                }
+            }
+            MessageBox.Show("Không còn ô trống nào để gợi ý!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void SolveButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (isPaused) return;
+            game.Solve();
+            UpdateUI();
+            UpdateMissingNumbersUI();
+            timer.Stop();
+            MessageBox.Show("Trò chơi đã được giải tự động.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void NewGameButton_Click(object sender, RoutedEventArgs e) => PromptDifficulty();
+        private void ShowWinMessage()
+        {
+            timer.Stop();
+            MessageBox.Show(
+                $"Chiến thắng! Thời gian: {TimeTextBlock.Text}. Điểm số: {game.Score}",
+                "Chiến thắng",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information
+            );
+        }
+
+        // --- CÁC HÀM HỖ TRỢ HIỂN THỊ ---
 
         private void Cell_GotFocus(object sender, RoutedEventArgs e)
         {
@@ -93,7 +382,6 @@ namespace SudokuGame
         private void HighlightCells(int focusedRow, int focusedCol, Brush color)
         {
             ClearHighlights();
-
             for (int i = 0; i < 9; i++)
             {
                 if (!game.IsOriginalCell(focusedRow, i)) sudokuCells[focusedRow, i].Background = color;
@@ -123,218 +411,47 @@ namespace SudokuGame
             }
         }
 
-        private void PromptDifficulty()
+        private void UpdateMissingNumbersUI()
         {
-            string input = Interaction.InputBox(
-                "Chọn độ khó (1: Dễ, 2: Thường, 3: Khó, 4: Cực khó):",
-                "Bắt đầu trò chơi mới",
-                "2"
-            );
-
-            if (int.TryParse(input, out int difficulty) && difficulty >= 1 && difficulty <= 4)
-            {
-                NewGame(difficulty);
-            }
-            else if (!string.IsNullOrEmpty(input))
-            {
-                MessageBox.Show("Độ khó không hợp lệ. Mặc định là Thường (2).");
-                NewGame(2);
-            }
-        }
-
-        private void NewGame(int difficulty)
-        {
-            game.NewGame(difficulty);
-            UpdateUI();
-            timer.Start();
-            ScoreTextBlock.Text = "0";
-            TimeTextBlock.Text = "00:00";
-            isPaused = false;
-            OverlayBorder.Visibility = Visibility.Collapsed;
-        }
-
-        private void NewGameButton_Click(object sender, RoutedEventArgs e)
-        {
-            PromptDifficulty();
-        }
-
-        private void UpdateUI()
-        {
+            game.UpdateNumberCounts();
             for (int i = 0; i < 9; i++)
             {
-                for (int j = 0; j < 9; j++)
-                {
-                    var cell = sudokuCells[i, j];
-                    int value = game.CurrentBoard[i, j];
+                int row = i / 3;
+                int col = i % 3;
+                int number = i + 1;
+                int missingCount = game.GetMissingCount(number);
 
-                    if (game.IsOriginalCell(i, j))
-                    {
-                        cell.Text = game.InitialPuzzleBoard[i, j].ToString();
-                        cell.IsReadOnly = true;
-                        cell.FontWeight = FontWeights.Bold;
-                        cell.Foreground = Brushes.Black;
-                        cell.Background = Brushes.LightGray;
-                    }
-                    else
-                    {
-                        cell.Text = (value != 0) ? value.ToString() : string.Empty;
-                        cell.IsReadOnly = false;
-                        cell.FontWeight = FontWeights.Normal;
-                        cell.Foreground = Brushes.Blue;
-                        cell.Background = Brushes.White;
-                    }
+                var block = missingNumberBlocks[row, col];
+                block.Text = $"{number}: {missingCount}";
+
+                if (missingCount == 0)
+                {
+                    block.Foreground = Brushes.Green;
+                }
+                else
+                {
+                    block.Foreground = Brushes.Black;
                 }
             }
         }
 
-        private void Cell_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        // --- HÀM ÂM THANH ---
+        private void PlaySound(string fileName)
         {
-            if (isPaused)
+            try
             {
-                e.Handled = true;
-                return;
+                // Đường dẫn tương đối từ thư mục thực thi
+                string basePath = AppDomain.CurrentDomain.BaseDirectory;
+                string soundPath = System.IO.Path.Combine(basePath, "Audio", "SoundEffect", fileName);
+
+                MediaPlayer player = new MediaPlayer();
+                player.Open(new Uri(soundPath, UriKind.Absolute));
+                player.Play();
             }
-            if (!char.IsDigit(e.Text, 0) || e.Text == "0" || (sender as TextBox).Text.Length > 0)
+            catch (Exception ex)
             {
-                e.Handled = true;
+                Console.WriteLine($"Lỗi phát âm thanh: {ex.Message}");
             }
-        }
-
-        private void Cell_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            var cell = (TextBox)sender;
-            if (!cell.IsFocused || cell.IsReadOnly || isPaused) return;
-
-            var row = Grid.GetRow(cell);
-            var col = Grid.GetColumn(cell);
-
-            int value = 0;
-            if (int.TryParse(cell.Text, out int tempValue) && tempValue >= 1 && tempValue <= 9)
-            {
-                value = tempValue;
-            }
-
-            // 1. Gọi hàm logic và tính điểm ô (500 điểm)
-            game.CheckAndScoreMove(row, col, value);
-
-            // 2. GỌI HÀM KIỂM TRA VÀ TÍNH ĐIỂM THƯỞNG KHU VỰC (2000 điểm)
-            game.CheckAndScoreRegions(row, col); // Đã kích hoạt!
-
-            // Cập nhật màu sắc dựa trên giá trị (KHÔNG DỰA VÀO cellState NỮA)
-            if (value == 0) // Xóa ô
-            {
-                cell.Foreground = Brushes.Gray;
-            }
-            else if (value == game.GetHint(row, col)) // ĐÚNG
-            {
-                cell.Foreground = Brushes.Blue;
-            }
-            else // SAI
-            {
-                cell.Foreground = Brushes.Red;
-            }
-
-            ScoreTextBlock.Text = game.Score.ToString();
-
-            if (game.IsSolved())
-            {
-                ShowWinMessage();
-            }
-        }
-
-        private void Timer_Tick(object sender, EventArgs e)
-        {
-            game.TotalSeconds++;
-            TimeTextBlock.Text = TimeSpan.FromSeconds(game.TotalSeconds).ToString(@"mm\:ss");
-        }
-
-        private void ShowWinMessage()
-        {
-            timer.Stop();
-            MessageBox.Show(
-                $"Chiến thắng! Thời gian: {TimeTextBlock.Text}. Điểm số: {game.Score}",
-                "Chiến thắng",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information
-            );
-        }
-
-        private void CheckButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (isPaused) return;
-            if (game.IsSolved())
-            {
-                ShowWinMessage();
-            }
-            else
-            {
-                MessageBox.Show("Chưa giải được! Vui lòng kiểm tra lại các ô bị đánh dấu đỏ hoặc còn trống.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        private void PauseButton_Click(object sender, RoutedEventArgs e)
-        {
-            isPaused = !isPaused;
-
-            if (isPaused)
-            {
-                timer.Stop();
-
-                // SỬA: Chỉ cần thay đổi Visibility. XAML lo việc che phủ
-                OverlayBorder.Background = Brushes.White;
-                OverlayBorder.Opacity = 1.0;
-                OverlayBorder.Visibility = Visibility.Visible;
-
-                PauseIcon.Icon = FontAwesomeIcon.Play;
-                PauseText.Text = "Tiếp tục";
-                ClearHighlights();
-            }
-            else
-            {
-                timer.Start();
-
-                // SỬA: Reset về trạng thái mặc định của XAML
-                OverlayBorder.Background = new SolidColorBrush(Color.FromArgb(0xDD, 0xFF, 0xFF, 0xFF));
-                OverlayBorder.Opacity = 1.0;
-                OverlayBorder.Visibility = Visibility.Collapsed;
-
-                PauseIcon.Icon = FontAwesomeIcon.Pause;
-                PauseText.Text = "Tạm dừng";
-            }
-        }
-
-        private void HintButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (isPaused) return;
-
-            for (int i = 0; i < 9; i++)
-            {
-                for (int j = 0; j < 9; j++)
-                {
-                    if (!game.IsOriginalCell(i, j) && game.CurrentBoard[i, j] == 0)
-                    {
-                        int hintValue = game.GetHint(i, j);
-                        if (hintValue != 0)
-                        {
-                            game.MakeMove(i, j, hintValue);
-                            sudokuCells[i, j].Text = hintValue.ToString();
-                            sudokuCells[i, j].Foreground = Brushes.Green;
-                            game.AddScore(-500);
-                            ScoreTextBlock.Text = game.Score.ToString();
-                            return;
-                        }
-                    }
-                }
-            }
-            MessageBox.Show("Không còn ô trống nào để gợi ý!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        private void SolveButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (isPaused) return;
-            // Dùng hàm giải của game để điền vào
-            game.ResetBoard();
-            UpdateUI();
         }
     }
 }

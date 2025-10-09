@@ -15,3 +15,12 @@ Ngày 8 tháng 10 năm 2025
 Phiên bản 1.1.5:
 - Giờ đây bạn không thể soi trộm màn hình khi tạm dừng trò chơi.
 - Cách tính điểm thay đổi để thành tích của người chơi minh bạch hơn.
+
+==================================/////================================
+Ngày 9 tháng 10 năm 2025
+Phiên bản 1.2:
+- Thêm tính năng mới: bảng con số phụ, giúp người chơi dễ dàng theo dõi các số chưa nhập.
+- Thêm hiệu ứng âm thanh khi nhập số đúng và sai.
+- Sửa lỗi nhỏ và cải thiện trải nghiệm người dùng.
+
+==================================/////================================
