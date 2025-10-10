@@ -24,3 +24,9 @@ Phiên bản 1.2:
 - Sửa lỗi nhỏ và cải thiện trải nghiệm người dùng.
 
 ==================================/////================================
+Ngày 10 tháng 10 năm 2025
+Phiên bản 1.2.1:
+- Tối ưu cơ chế âm thanh chống bất đồng hệ thống âm thanh
+- Sửa lại lỗi hiển thị mờ màn chơi khi tạm dừng
+
+==================================/////================================

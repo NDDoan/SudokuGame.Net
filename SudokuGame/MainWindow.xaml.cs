@@ -29,6 +29,9 @@ namespace SudokuGame
         private bool isPaused = false;
         private TextBlock[,] missingNumberBlocks = new TextBlock[3, 3];
 
+        // MediaPlayer duy nhất để xử lý tất cả âm thanh
+        private MediaPlayer soundPlayer = new MediaPlayer();
+
         public MainWindow()
         {
             InitializeComponent();
@@ -279,6 +282,7 @@ namespace SudokuGame
             if (isPaused)
             {
                 timer.Stop();
+                OverlayBorder.Background = new SolidColorBrush(Colors.White);
                 OverlayBorder.Visibility = Visibility.Visible;
 
                 PauseIcon.Icon = FontAwesomeIcon.Play;
@@ -443,10 +447,16 @@ namespace SudokuGame
                 // Đường dẫn tương đối từ thư mục thực thi
                 string basePath = AppDomain.CurrentDomain.BaseDirectory;
                 string soundPath = System.IO.Path.Combine(basePath, "Audio", "SoundEffect", fileName);
+                Uri soundUri = new Uri(soundPath, UriKind.Absolute);
 
-                MediaPlayer player = new MediaPlayer();
-                player.Open(new Uri(soundPath, UriKind.Absolute));
-                player.Play();
+                // Dừng âm thanh cũ (nếu có) trước khi mở âm thanh mới
+                soundPlayer.Stop();
+
+                // Mở file mới
+                soundPlayer.Open(soundUri);
+
+                // Phát âm thanh
+                soundPlayer.Play();
             }
             catch (Exception ex)
             {

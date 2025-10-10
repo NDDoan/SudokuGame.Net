@@ -22,10 +22,13 @@
     <Content Include="Audio\SoundEffect\levelup.mp3">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Audio\SoundEffect\villager-say.mp3">
+    <Content Include="Audio\SoundEffect\villager-trade.mp3">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Audio\SoundEffect\villager-trade.mp3">
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Audio\SoundEffect\villager-say.mp3">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
