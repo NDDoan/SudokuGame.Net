@@ -39,3 +39,11 @@ Phiên bản 1.3:
 - Thêm mới nổi bật cho các con số cùng giá trị, giúp người chơi dễ dàng nhận biết các số đã nhập.
 
 ==================================/////================================
+Ngày 11 tháng 10 năm 2025
+Phiên bản 1.4:
+- Thêm hiệu ứng âm thanh khi hoàn thành toàn bộ một con số cụ thể.
+- Thêm hướng dẫn chơi game cho người mới.
+
+==================================/////================================
+Hiện tại là tôi đã không còn ý tưởng gì để phát triển thêm nữa. Có thể sẽ dừng ở đây.
+Chắc hẹn găp lại trong các dự án khác.

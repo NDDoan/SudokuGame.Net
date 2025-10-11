@@ -28,3 +28,4 @@ C:\Users\LENOVO\source\repos\SudokuGame\SudokuGame\bin\Debug\net8.0-windows\Audi
 C:\Users\LENOVO\source\repos\SudokuGame\SudokuGame\bin\Debug\net8.0-windows\Audio\SoundEffect\villager-say.mp3
 C:\Users\LENOVO\source\repos\SudokuGame\SudokuGame\bin\Debug\net8.0-windows\Audio\SoundEffect\villager-trade.mp3
 C:\Users\LENOVO\source\repos\SudokuGame\SudokuGame\obj\Debug\net8.0-windows\SudokuGame_Content.g.cs
+C:\Users\LENOVO\source\repos\SudokuGame\SudokuGame\bin\Debug\net8.0-windows\Audio\SoundEffect\arrow-hit.mp3

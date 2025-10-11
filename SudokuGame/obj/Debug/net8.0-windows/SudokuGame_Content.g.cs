@@ -8,8 +8,9 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("audio/soundeffect/arrow-hit.mp3")]
 [assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("audio/soundeffect/levelup.mp3")]
-[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("audio/soundeffect/villager-say.mp3")]
 [assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("audio/soundeffect/villager-trade.mp3")]
+[assembly: System.Windows.Resources.AssemblyAssociatedContentFileAttribute("audio/soundeffect/villager-say.mp3")]
 
 

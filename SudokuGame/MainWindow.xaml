@@ -81,6 +81,13 @@
                         <TextBlock Text="Trò chơi mới" Foreground="White" FontWeight="Bold"/>
                     </StackPanel>
                 </Button>
+
+                <Button x:Name="HelpButton" Click="HelpButton_Click" Margin="5" Background="#FF6A00" ToolTip="Xem Hướng dẫn">
+                    <StackPanel Orientation="Horizontal">
+                        <fa:FontAwesome Icon="Question" Margin="0,0,5,0" Foreground="White"/>
+                        <TextBlock Text="Hướng dẫn" Foreground="White"/>
+                    </StackPanel>
+                </Button>
             </StackPanel>
 
             <Border x:Name="OverlayBorder" Grid.ColumnSpan="2" Background="#DDFFFFFF" 
@@ -126,7 +133,7 @@
         <TextBlock Grid.Row="2" 
                    HorizontalAlignment="Left" 
                    VerticalAlignment="Bottom"
-                   Text="Sudoku Game v1.3" 
+                   Text="Sudoku Game v1.4 Create by NDD." 
                    FontSize="12" 
                    Foreground="Gray"
                    Margin="10,0,0,5"/>

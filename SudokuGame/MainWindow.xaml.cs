@@ -32,6 +32,9 @@ namespace SudokuGame
         // MediaPlayer duy nhất để xử lý tất cả âm thanh
         private MediaPlayer soundPlayer = new MediaPlayer();
 
+        // Theo dõi trạng thái hoàn thành của từng số (1-9)
+        private bool[] numberGoalCompleted = new bool[10]; // Dùng index 1-9
+
         public MainWindow()
         {
             InitializeComponent();
@@ -183,6 +186,9 @@ namespace SudokuGame
         {
             game.NewGame(difficulty);
             UpdateUI();
+
+            Array.Clear(numberGoalCompleted, 0, numberGoalCompleted.Length);
+
             UpdateMissingNumbersUI();
             timer.Start();
             ScoreTextBlock.Text = "0";
@@ -479,13 +485,24 @@ namespace SudokuGame
                 var block = missingNumberBlocks[row, col];
                 block.Text = $"{number}: {missingCount}";
 
+                // Kiểm tra mục tiêu hoàn thành
                 if (missingCount == 0)
                 {
                     block.Foreground = Brushes.Green;
+
+                    // KÍCH HOẠT HIỆU ỨNG ÂM THANH MỚI
+                    if (!numberGoalCompleted[number])
+                    {
+                        numberGoalCompleted[number] = true;
+                        PlaySound("arrow-hit.mp3");
+                    }
                 }
                 else
                 {
                     block.Foreground = Brushes.Black;
+
+                    // Đảm bảo trạng thái được reset nếu người chơi xóa hoặc sửa thành sai
+                    numberGoalCompleted[number] = false;
                 }
             }
         }
@@ -532,6 +549,33 @@ namespace SudokuGame
                     }
                 }
             }
+        }
+
+        private void HelpButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!isPaused)
+            {
+                PauseButton_Click(sender, e); // Kích hoạt tạm dừng game (dừng timer, hiện overlay)
+            }
+
+            string basicRules =
+                "--- LUẬT CHƠI CƠ BẢN ---\n" +
+                "1. Mỗi HÀNG (Row) phải chứa các số từ 1 đến 9, mỗi số một lần.\n" +
+                "2. Mỗi CỘT (Column) phải chứa các số từ 1 đến 9, mỗi số một lần.\n" +
+                "3. Mỗi KHỐI 3x3 (Block) phải chứa các số từ 1 đến 9, mỗi số một lần.\n" +
+                "4. Khi bạn nhấp vào một ô, hàng, cột, và khối 3x3 chứa nó sẽ được highlight.\n\n" +
+
+                "--- THÔNG TIN ĐIỂM SỐ ---\n" +
+                "- **Nhập Đúng lần đầu**: +500 điểm.\n" +
+                "- **Hoàn thành Hàng/Cột/Khối**: +2000 điểm.\n" +
+                "- **Nhập Sai**: -100 điểm.\n" +
+                "- **Dùng Gợi ý**: -100 điểm (và điền đúng số).\n\n" +
+
+                "--- LỐI CHƠI NÂNG CAO ---\n" +
+                "• **Highlight số**: Nhấp vào một ô có số, tất cả các số cùng giá trị trên bảng sẽ được làm nổi bật.\n" +
+                "• **Số bị thiếu**: Ở góc dưới bên phải hiển thị số lần còn thiếu của mỗi số. Không thể nhập một số nếu nó đã hoàn thành (đủ 9 lần nhập đúng).";
+
+            MessageBox.Show(basicRules, "Hướng dẫn Chơi Sudoku", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }
