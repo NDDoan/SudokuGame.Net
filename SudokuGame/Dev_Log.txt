@@ -30,3 +30,12 @@ Phiên bản 1.2.1:
 - Sửa lại lỗi hiển thị mờ màn chơi khi tạm dừng
 
 ==================================/////================================
+Ngày 11 tháng 10 năm 2025
+Phiên bản 1.3:
+- Hoàn thiện tính năng bảng con số phụ.
+- Cải thiện giao diện kết thúc trò chơi.
+- Sửa lỗi nhỏ và tối ưu hóa hiệu suất.
+- Hoàn thiện cơ chế nổi bật, giờ đây bạn có thể thấy rõ các hàng, cột và khối 3x3 liên quan khi chọn một ô.
+- Thêm mới nổi bật cho các con số cùng giá trị, giúp người chơi dễ dàng nhận biết các số đã nhập.
+
+==================================/////================================

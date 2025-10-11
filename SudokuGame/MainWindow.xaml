@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:fa="http://schemas.fontawesome.io/icons/"
         mc:Ignorable="d"
-        Title="Sudoku v1.2.1" Height="750" Width="800"
+        Title="Sudoku" Height="750" Width="800"
         WindowStartupLocation="CenterScreen">
 
     <Grid>
@@ -126,7 +126,7 @@
         <TextBlock Grid.Row="2" 
                    HorizontalAlignment="Left" 
                    VerticalAlignment="Bottom"
-                   Text="Sudoku Game v1.2.1" 
+                   Text="Sudoku Game v1.3" 
                    FontSize="12" 
                    Foreground="Gray"
                    Margin="10,0,0,5"/>

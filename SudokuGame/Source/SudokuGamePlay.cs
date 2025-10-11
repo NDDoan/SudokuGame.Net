@@ -273,9 +273,15 @@ namespace SudokuGame.Source
                 for (int j = 0; j < 9; j++)
                 {
                     int value = currentBoard[i, j];
-                    if (value >= 1 && value <= 9)
+                    // CHỈ ĐẾM VÀ TÍNH VÀO SỐ LƯỢNG KHI:
+                    // 1. Là số ban đầu (Original)
+                    // 2. Là số người chơi nhập mà ĐÚNG (Correct)
+                    if (cellState[i, j] == CellStatus.Original || cellState[i, j] == CellStatus.Correct)
                     {
-                        numberCounts[value]++;
+                        if (value >= 1 && value <= 9)
+                        {
+                            numberCounts[value]++;
+                        }
                     }
                 }
             }

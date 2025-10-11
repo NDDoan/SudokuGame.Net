@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SudokuGame")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+844ff884d80465a085f294f0b336225d45562053")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1420d4136c289481b456f4ce12d774ed277e62f5")]
 [assembly: System.Reflection.AssemblyProductAttribute("SudokuGame")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SudokuGame")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

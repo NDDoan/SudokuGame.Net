@@ -263,9 +263,22 @@ namespace SudokuGame
                 e.Handled = true;
                 return;
             }
+
+            // Kiểm tra chỉ được nhập 1-9
             if (!char.IsDigit(e.Text, 0) || e.Text == "0" || (sender as TextBox).Text.Length > 0)
             {
                 e.Handled = true;
+                return;
+            }
+
+            // LOGIC MỚI: Cấm nhập số đã đủ 9 lần
+            if (int.TryParse(e.Text, out int value))
+            {
+                if (game.GetMissingCount(value) == 0)
+                {
+                    // Nếu số này đã đủ 9 lần, chặn nhập
+                    e.Handled = true;
+                }
             }
         }
 
@@ -299,7 +312,6 @@ namespace SudokuGame
             }
         }
 
-        // PHƯƠNG THỨC BỊ THIẾU ĐÃ ĐƯỢC THÊM LẠI
         private void CheckButton_Click(object sender, RoutedEventArgs e)
         {
             if (isPaused) return;
@@ -361,12 +373,18 @@ namespace SudokuGame
         private void ShowWinMessage()
         {
             timer.Stop();
-            MessageBox.Show(
-                $"Chiến thắng! Thời gian: {TimeTextBlock.Text}. Điểm số: {game.Score}",
+            MessageBoxResult result = MessageBox.Show(
+                $"Chiến thắng! Thời gian: {TimeTextBlock.Text}. Điểm số: {game.Score}\n\nBạn có muốn bắt đầu trò chơi mới không?",
                 "Chiến thắng",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information
             );
+
+            // LOGIC: Yêu cầu chọn độ khó để bắt đầu game mới
+            if (result == MessageBoxResult.OK)
+            {
+                PromptDifficulty(); // Khởi động lại quy trình chọn độ khó
+            }
         }
 
         // --- CÁC HÀM HỖ TRỢ HIỂN THỊ ---
@@ -375,7 +393,18 @@ namespace SudokuGame
         {
             if (isPaused) return;
             var cell = (TextBox)sender;
+
+            int focusedRow = Grid.GetRow(cell);
+            int focusedCol = Grid.GetColumn(cell);
+
+            // Highlight hàng, cột và khối (block) của ô đang focus
             HighlightCells(Grid.GetRow(cell), Grid.GetColumn(cell), Brushes.LightCyan);
+
+            // Highlight tất cả các số cùng giá trị
+            if (int.TryParse(cell.Text, out int value) && value != 0)
+            {
+                HighlightSameValues(value, Brushes.LightBlue); // Màu Xanh nhạt cho giá trị
+            }
         }
 
         private void Cell_LostFocus(object sender, RoutedEventArgs e)
@@ -391,6 +420,28 @@ namespace SudokuGame
                 if (!game.IsOriginalCell(focusedRow, i)) sudokuCells[focusedRow, i].Background = color;
                 if (!game.IsOriginalCell(i, focusedCol)) sudokuCells[i, focusedCol].Background = color;
             }
+
+            // Highlight KHỐI (Block)
+            int startRow = focusedRow / 3 * 3;
+            int startCol = focusedCol / 3 * 3;
+
+            for (int i = startRow; i < startRow + 3; i++)
+            {
+                for (int j = startCol; j < startCol + 3; j++)
+                {
+                    // Tránh ghi đè lên màu vàng của ô đang focus (sẽ được đặt sau)
+                    if (i != focusedRow || j != focusedCol)
+                    {
+                        if (!game.IsOriginalCell(i, j))
+                        {
+                            // Đảm bảo khối không bị nhầm với hàng/cột đã highlight
+                            sudokuCells[i, j].Background = color;
+                        }
+                    }
+                }
+            }
+
+            // Highlight ô đang focus (Màu vàng ưu tiên)
             if (!game.IsOriginalCell(focusedRow, focusedCol))
             {
                 sudokuCells[focusedRow, focusedCol].Background = Brushes.Yellow;
@@ -461,6 +512,25 @@ namespace SudokuGame
             catch (Exception ex)
             {
                 Console.WriteLine($"Lỗi phát âm thanh: {ex.Message}");
+            }
+        }
+
+        private void HighlightSameValues(int value, Brush color)
+        {
+            for (int i = 0; i < 9; i++)
+            {
+                for (int j = 0; j < 9; j++)
+                {
+                    // LOGIC ĐÃ SỬA: Chỉ cần giá trị trùng khớp (Original hay User nhập đều được highlight)
+                    if (game.CurrentBoard[i, j] == value)
+                    {
+                        // Đặt màu nền, nhưng tránh ghi đè lên màu vàng của ô đang focus (đã được HighlightCells xử lý)
+                        if (sudokuCells[i, j].Background != Brushes.Yellow)
+                        {
+                            sudokuCells[i, j].Background = color;
+                        }
+                    }
+                }
             }
         }
     }
